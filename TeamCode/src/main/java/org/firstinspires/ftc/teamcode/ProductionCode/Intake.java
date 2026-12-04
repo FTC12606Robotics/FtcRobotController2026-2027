@@ -54,10 +54,10 @@ public class Intake {
         }
 
         if (gamepad.a) {
-            power = -0.5;
+            power = -1;
             if (telemetry != null) telemetry.addData("Intake_Power", power);
         } else if (gamepad.x) {
-            power = 0.5;
+            power = 1;
             if (telemetry != null) telemetry.addData("Intake_Power", power);
         } else {
             power = 0;

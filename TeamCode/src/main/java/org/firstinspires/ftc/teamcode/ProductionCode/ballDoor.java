@@ -5,16 +5,16 @@ import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.Servo;
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 
-public class BallPusher {
+public class ballDoor {
     private Servo servo = null;
     private final String servoName;
 
     // Defined target positions (0.0 to 1.0)
-    public static final double POSITION_RETRACTED = 0.0;
-    public static final double POSITION_EXTENDED = 1; // Adjust angle (0.5 = 90 deg, 1.0 = 180 deg)
+    public static final double POSITION_RETRACTED = 1;
+    public static final double POSITION_EXTENDED = 0; // Adjust angle (0.5 = 90 deg, 1.0 = 180 deg)
 
     // Initialize
-    public BallPusher(HardwareMap hardwareMap, String servoName) {
+    public ballDoor(HardwareMap hardwareMap, String servoName) {
         this.servoName = servoName;
         try {
             servo = hardwareMap.get(Servo.class, servoName);

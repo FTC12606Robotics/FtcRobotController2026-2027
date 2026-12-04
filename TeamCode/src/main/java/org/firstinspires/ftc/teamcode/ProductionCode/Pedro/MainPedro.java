@@ -9,7 +9,7 @@ import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 
 @Autonomous(name = "AutoPath", group = "Autonomous")
-public class TEST extends LinearOpMode {
+public class MainPedro extends LinearOpMode {
 
     private Follower follower;
 
@@ -44,7 +44,12 @@ public class TEST extends LinearOpMode {
         waitForStart();
 
         if (isStopRequested()) return;
+        // Non movement tasks here
 
+        launcher = new Launcher(hardwareMap, "launchMotor#");
+        door = new ballDoor(hardwareMap, "piston");
+
+        // Start moving
         follower.follow(fullPath());
 
         while (opModeIsActive() && follower.isBusy()) {

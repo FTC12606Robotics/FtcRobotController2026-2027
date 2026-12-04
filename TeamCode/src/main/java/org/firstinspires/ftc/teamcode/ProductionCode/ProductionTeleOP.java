@@ -17,8 +17,7 @@ public class ProductionTeleOP extends LinearOpMode {
         Drivetrain drivetrain = new Drivetrain(hardwareMap, telemetry, "BNO055IMU");
         Intake intakeMotor = new Intake(hardwareMap, "Intakemotor");
         Launcher launcherMotor = new Launcher(hardwareMap, "launchMotor#");
-        IronCross ironCross = new IronCross(hardwareMap, "ironCross");
-        BallPusher ballPusher = new BallPusher(hardwareMap, "piston");
+        ballDoor ballPusher = new ballDoor(hardwareMap, "piston");
         //AprilTagVision aprilTagVision = new AprilTagVision(hardwareMap);
 
         //=====Set up variables=====
@@ -92,7 +91,6 @@ public class ProductionTeleOP extends LinearOpMode {
 
             intakeMotor.update(currentGamepad1, currentGamepad2, telemetry);
             launcherMotor.update(currentGamepad1, currentGamepad2, telemetry);
-            ironCross.update(currentGamepad1, currentGamepad2, telemetry);
             ballPusher.update(currentGamepad1, currentGamepad2, telemetry);
             //print vectors
             telemetry.addData("y: ", joyy);

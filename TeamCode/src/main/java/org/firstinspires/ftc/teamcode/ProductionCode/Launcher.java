@@ -1,50 +1,48 @@
 package org.firstinspires.ftc.teamcode.ProductionCode;
 
 import com.qualcomm.robotcore.hardware.DcMotor;
+import com.qualcomm.robotcore.hardware.DcMotorEx;
+import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.Gamepad;
 import com.qualcomm.robotcore.hardware.HardwareMap;
+import com.qualcomm.robotcore.hardware.PIDFCoefficients;
+
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 
 public class Launcher {
 
-    private DcMotor motor = null;
-    private final String nameofmotor;
+    public DcMotorEx flywheelMotor;
+    public String motorName;
+    public double highVelocity = 3000;
+    public double lowVelocity = 2000;
 
-    double power = 0;
-    /**
-     * Initializes the motor from the hardware map safely.
-     * @param hardwareMap HardwareMap passed from the OpMode
-     * @param motorName Configuration name set on the Driver Station (e.g. "Intakemotor")
-     */
+    double curTargetVelocity = highVelocity;
+
+    double F = 0;
+    double P = 0;
+
+    double[] stepSizes = {10.0, 1.0, 0.1, 0.001, 0.0001};
+
+    int stepIndex = 1;
+
     public Launcher(HardwareMap hardwareMap, String motorName) {
-        this.nameofmotor = motorName;
+        this.motorName = motorName;
         try {
-            motor = hardwareMap.get(DcMotor.class, nameofmotor);
-            motor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+            flywheelMotor = hardwareMap.get(DcMotorEx.class, motorName);
+            flywheelMotor.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+            flywheelMotor.setDirection(DcMotorSimple.Direction.REVERSE);
+
+            PIDFCoefficients pidfCoefficients = new PIDFCoefficients(P, 0, 0, F);
+            flywheelMotor.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER, pidfCoefficients);
         } catch (Exception e) {
-            motor = null; // Motor name not found in configuration
+            flywheelMotor = null;
         }
     }
 
-    /**
-     * Sets direct power to the motor.
-     * @param power Power level from -1.0 to 1.0
-     */
-    public void setPower(double power) {
-        if (motor != null) {
-            motor.setPower(power);
-        }
-    }
-
-    /**
-     * Controls the motor using single gamepad inputs.
-     * @param gamepad Gamepad instance (e.g. gamepad1 or gamepad2)
-     * @param telemetry Telemetry instance to display status
-     */
     public void update(Gamepad gamepad, Telemetry telemetry) {
-        if (motor == null) {
-            if (telemetry != null) {
-                telemetry.addData(nameofmotor, "NOT FOUND in robot config!");
+        if (flywheelMotor == null) {
+            if (telemetry != null && motorName != null) {
+                telemetry.addData(motorName, "NOT FOUND in robot config!");
             }
             return;
         }
@@ -53,24 +51,42 @@ public class Launcher {
             return;
         }
 
-        if (gamepad.y) {
-            power = -.85;
-            if (telemetry != null) telemetry.addData("Launcher: Pollen", power);
-        } else if (gamepad.b) {
-            power = -.75;
-            if (telemetry != null) telemetry.addData("Launcher: Nectar", power);
-        } else {
-            power = 0;
-            if (telemetry != null) telemetry.addData("Launcher Inactive", 0);
+        if (gamepad.yWasPressed()) {
+            if (curTargetVelocity == highVelocity) {
+                curTargetVelocity = lowVelocity;
+            } else {
+                curTargetVelocity = highVelocity;
+            }
         }
-        setPower(power);
+
+
+
+        // set new PIDF coefficients
+        PIDFCoefficients pidfCoefficients = new PIDFCoefficients(P, 0, 0, F);
+        flywheelMotor.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER, pidfCoefficients);
+
+        // set velocity
+        flywheelMotor.setVelocity(curTargetVelocity);
+
+        double curVelocity = flywheelMotor.getVelocity();
+        double error = curTargetVelocity - curVelocity;
+
+        if (telemetry != null) {
+            telemetry.addData("Target Velocity", curTargetVelocity);
+            telemetry.addData("Current Velocity", "%.2f", curVelocity);
+            telemetry.addData("Error", "%.2f", error);
+            telemetry.addLine("---------------------------");
+            telemetry.addData("Tuning P", "%.4f (D-Pad U/D)", P);
+            telemetry.addData("Tuning F", "%.4f (D-Pad L/R)", F);
+            telemetry.addData("Step Size", "%.4f (B Button)", stepSizes[stepIndex]);
+        }
     }
 
     /**
      * Overload for dual-gamepad control: checks gamepad2 (Operator) first, falls back to gamepad1 (Driver).
      */
     public void update(Gamepad gamepad1, Gamepad gamepad2, Telemetry telemetry) {
-        if (gamepad2 != null && (gamepad2.y || gamepad2.b)) {
+        if (gamepad2 != null && (gamepad2.yWasPressed() || gamepad2.bWasPressed() || gamepad2.dpadLeftWasPressed() || gamepad2.dpadRightWasPressed() || gamepad2.dpadUpWasPressed() || gamepad2.dpadDownWasPressed())) {
             update(gamepad2, telemetry);
         } else {
             update(gamepad1, telemetry);
